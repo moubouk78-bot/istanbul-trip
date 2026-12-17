@@ -584,14 +584,14 @@ function startWalk(i,stopIndex){
   ensureMe();document.body.classList.add('walking');document.body.classList.remove('set');
   cur=i;mode='walk';
   if(!routes[i]){toast('Still tracing the streets for this day. Try again in a second.');mode='map';return}
-  W.s=routes[i].stopS[stopIndex]||0;W.yaw=0;W.pitch=W.zoom<3?-0.06:0;W.auto=false;W.h=null;W.gT=null;W.gAt=0;W.gLat=null;W.near=-1;
+  W.s=routes[i].stopS[stopIndex]||0;W.yaw=0;W.pitch=W.zoom<3?-0.06:0;W.auto=false;W.h=null;W.gT=null;W.gAt=0;W.gLat=null;W.cT=null;W.cAt=0;W.ch=null;W.near=-1;
   W.dir=dirAt(routes[i],W.s);
   scene.screenSpaceCameraController.enableInputs=false;
   ['hud','leg','mini','keys'].forEach(id=>$(id).hidden=false);
   $('card').hidden=true;setPlay(false);
   viewLabel();
   if(PHONE&&!startWalk.tip){startWalk.tip=1;toast('Drag to look around, pinch to zoom, and hold ↑ to move.',5000)}
-  if(W.zoom<3&&!startWalk.used){W.zoom=hasTiles?60:180;W.pitch=0;viewLabel();startWalk.used=1}
+  if(W.zoom<3&&!startWalk.used){W.zoom=hasTiles?110:180;W.pitch=0;viewLabel();startWalk.used=1}
   if(!hasTiles&&W.zoom<3){W.zoom=180;W.pitch=0;viewLabel();toast('Without a key the ground is a flat photo, so I start you in drone view. Add a key for street level.',7000)}
   renderPanel();styleDay();
 }
@@ -645,8 +645,11 @@ function tick(){
   }else{
     const back=W.zoom,up=W.zoom*.65+3;
     const bl=p.lat-deg(back*Math.cos(head)/R),bn=p.lon-deg(back*Math.sin(head)/(R*Math.cos(rad(p.lat))));
-    const pit=Math.max(-1.45,Math.min(0.2,-Math.atan2(up,back)+W.pitch));
-    viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(bn,bl,W.h+up),orientation:{heading:head,pitch:pit,roll:0}});
+    if(W.cT==null||now-(W.cAt||0)>900){const gc=groundAt(bl,bn);W.cAt=now;if(gc!=null&&isFinite(gc))W.cT=gc}
+    const camH=Math.max(W.h+up,(W.cT??-1e9)+Math.max(25,up*.5));
+    W.ch=W.ch==null?camH:W.ch+(camH-W.ch)*Math.min(1,dt*3);
+    const pit=Math.max(-1.45,Math.min(0.2,-Math.atan2(W.ch-W.h,back)+W.pitch));
+    viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(bn,bl,W.ch),orientation:{heading:head,pitch:pit,roll:0}});
   }
   // leg banner
   const d=DAYS[cur],nextStop=d.s[k],remain=r.legs[k].to-W.s;
