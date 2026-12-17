@@ -115,6 +115,8 @@ a{color:inherit}
 #inapp{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;background:#fff;color:#0f1724;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px}
 #inapp .ia{display:flex;gap:8px;margin-top:10px}#inapp .btn{color:#0f1724;border-color:#d6dbe4;min-height:44px}#inapp .btn.pri{background:#0f1724;color:#fff}#inapp .ia .btn:first-child{flex:1}
 #inapp small{display:block;margin-top:8px;color:#475569}
+#loadBar{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:8px 14px;font-size:13px;z-index:7;display:flex;gap:10px;align-items:center}
+.spin{width:16px;height:16px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;top:150px;transform:translateX(-50%);padding:10px 14px;z-index:9;font-size:14px;max-width:min(520px,90vw)}
 
 @media(max-width:900px){
@@ -207,6 +209,7 @@ a{color:inherit}
 <div id="zoom" class="glass" hidden><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button></div>
 <div id="keys" class="glass" hidden>Drive legs are sped up. Pause to let buildings sharpen.<br><kbd>W</kbd>/<kbd>↑</kbd> forward · <kbd>S</kbd>/<kbd>↓</kbd> back · drag to look<br><kbd>Space</kbd> auto-play · <kbd>N</kbd>/<kbd>P</kbd> next/prev stop<br><kbd>E</kbd> open place · <kbd>V</kbd> eye level / drone<br>Scroll, pinch or <kbd>+</kbd>/<kbd>−</kbd> to zoom</div>
 <div id="status" class="glass" hidden></div>
+<div id="loadBar" class="glass" hidden><span class="spin"></span><span id="loadTxt">Loading the 3D city…</span></div>
 <div id="toast" class="glass" hidden></div>
 <div id="card" class="glass" hidden></div>
 
@@ -340,7 +343,7 @@ async function boot(key){
   if(typeof Cesium==='undefined'){toast('Could not load the 3D engine. Check your internet connection and reload.',8000);return}
   store.set('ist3d-key',key);
   $('setup').hidden=true;
-  status('Loading Istanbul…');
+  status('Loading Istanbul… (first load can take up to 20 seconds)');
   viewer=new Cesium.Viewer('cz',{animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,
     baseLayer:false});
   (async()=>{
@@ -358,7 +361,16 @@ async function boot(key){
       if(key&&/^AIza/.test(key)) ts=await Cesium.createGooglePhotorealistic3DTileset({key,onlyUsingWithGoogleGeocoder:true},tsOpts());
       else {if(key)Cesium.Ion.defaultAccessToken=key;ts=await Cesium.createGooglePhotorealistic3DTileset({onlyUsingWithGoogleGeocoder:true},tsOpts());}
       tileset=ts;hasTiles=true;applyQuality();
-      scene.primitives.add(ts);scene.globe.show=false;hasTiles=true;
+      scene.primitives.add(ts);hasTiles=true;
+      scene.globe.baseColor=Cesium.Color.fromCssColorString('#1d3550');
+      let shown=false;
+      ts.loadProgress.addEventListener((pend,proc)=>{
+        if(!shown&&(pend+proc)>0){shown=true}
+        const n=pend+proc;
+        $('loadBar').hidden=n===0;
+        if(n>0)$('loadTxt').textContent=`Loading the 3D city… ${n} piece${n===1?'':'s'} left`;
+      });
+      ts.initialTilesLoaded.addEventListener(()=>{$('loadBar').hidden=true});
       ts.tileFailed.addEventListener(()=>{if(!boot.warned){boot.warned=1;toast("Some 3D tiles didn't load. Check your connection, or add your own key in Settings.",7000)}});
     }catch(err){console.warn(err);toast("The 3D city couldn't load right now, so you're seeing satellite view. Try reloading, or add your own key in Settings.",9000)}
   }
