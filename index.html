@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b111b"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Istanbul 3D Walk – 25 Dec to 1 Jan</title>
+<meta name="description" content="Our Istanbul trip, 25 Dec – 1 Jan: every day's stops on a 3D map. Walk or drive the route and tap any place for details.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Istanbul 3D Walk · 25 Dec – 1 Jan">
+<meta property="og:description" content="Every day of the trip on a 3D map. Walk or drive the route and tap any place for what to do and eat.">
+<meta name="twitter:card" content="summary">
+<script>window.CESIUM_BASE_URL='https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/';</script>
+<link href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--glass:rgba(16,22,34,.78);--line:rgba(255,255,255,.14);--ink:#f3f6fb;--mute:#a9b4c7;--gold:#e2a014}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;height:100dvh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:#0b111b;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.1}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid #5aa2ff;outline-offset:2px}
+#cz{position:absolute;inset:0}#cz canvas{touch-action:none}
+.cesium-viewer-bottom{left:auto!important;right:8px;bottom:4px!important}
+.glass{background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px}
+.btn{min-height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.08);font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.16)}
+.btn.pri{background:#fff;color:#0f1724;border-color:#fff}
+.btn.on{background:#fff;color:#0f1724}
+[hidden]{display:none!important}
+
+/* setup */
+#setup{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(1200px 700px at 70% 20%,#1d3a5f,#0b111b);overflow:auto;z-index:20}
+#setup .card{max-width:620px;width:100%;padding:28px}
+#setup h1{font-size:clamp(30px,5vw,44px)}
+#setup p{color:var(--mute);margin:10px 0}
+#setup ol{color:var(--mute);padding-left:20px;margin:8px 0 14px}
+#setup ol b{color:var(--ink)}
+#setup input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);padding:0 14px;font-size:16px}
+#setup .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#setup a{color:#8fc1ff}
+#setup small{color:var(--mute);display:block;margin-top:10px}
+
+/* top bar */
+#top{position:fixed;left:12px;right:12px;top:12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:5}
+#top>*{pointer-events:auto}
+#brand{padding:10px 14px}
+#brand h1{font-size:20px}.ql{display:block;font-size:12px;color:var(--mute);margin-top:6px}.ql select{min-height:32px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid var(--line);margin-left:4px}.ql option{color:#000}#brand p{margin:2px 0 0;font-size:12px;color:var(--mute)}
+#dayBar{display:flex;gap:6px;padding:6px;overflow-x:auto;flex:1;scrollbar-width:thin}
+#dayBar button{flex:none;border:0;border-radius:11px;padding:5px 10px;background:transparent;text-align:left;line-height:1.15;min-height:44px}
+#dayBar button small{display:block;font-size:11px;color:var(--mute)}
+#dayBar button b{font:700 15px Outfit,sans-serif;display:flex;align-items:center;gap:6px}
+#dayBar button i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+#dayBar button.on{background:var(--c);color:#fff}#dayBar button.on small{color:rgba(255,255,255,.85)}#dayBar button.on i{background:#fff}
+
+/* left panel */
+#panel{position:fixed;left:12px;top:214px;bottom:12px;width:340px;display:flex;flex-direction:column;z-index:4;overflow:hidden}
+#panelBody{overflow:auto;padding:16px}
+#panel .dh{border-left:5px solid var(--c);padding-left:10px;margin-bottom:10px}
+#panel .dh small{color:var(--mute);font-weight:600;font-size:12px}
+#panel .dh h2{font-size:24px;margin:3px 0}
+#panel .dh p{margin:0;color:var(--mute);font-size:13px}
+#panel .acts{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
+.sl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sl li button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sl li button:hover{background:rgba(255,255,255,.12)}
+.sl .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--c);font:700 13px Outfit,sans-serif;color:#fff}
+.sl .n.cl{border-radius:7px;transform:rotate(45deg) scale(.85)}.sl .n.cl span{transform:rotate(-45deg)}
+.sl b{display:block;font-size:14px}.sl small{color:var(--mute);font-size:12px}
+.via{font-size:11px;color:var(--mute);padding:0 0 0 38px}
+.legendDays{display:grid;gap:6px}
+.legendDays button{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-height:48px}
+.legendDays i{height:5px;border-radius:3px;background:var(--c)}
+.legendDays small{display:block;color:var(--mute);font-size:12px}
+.tipbox{font-size:13px;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;margin:0 0 4px;color:var(--ink)}
+.xh{font-size:15px;margin:14px 0 8px}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+#panelToggle{display:none}
+
+/* card */
+#card{position:fixed;right:12px;top:92px;width:380px;max-height:calc(100% - 200px);overflow:auto;padding:18px;z-index:6}
+#card .x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);font-size:18px}
+#card .tagrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+#card .tag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:rgba(255,255,255,.1)}
+#card .tag.d{background:var(--c)}
+#card h2{font-size:26px;padding-right:44px}
+#card h3{font-size:13px;color:var(--mute);font-family:Inter;font-weight:600;margin:12px 0 3px;text-transform:none}
+#card p{margin:0}
+#card .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#card .links a{text-decoration:none;display:inline-flex;align-items:center}
+
+/* walk hud */
+#hud{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;display:flex;gap:6px;padding:8px;align-items:center;z-index:5;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 24px)}
+#hud .hold{min-width:48px;font-size:18px}
+#gear{display:none;width:48px;height:56px;font-size:22px;flex:none}
+#setClose{display:none;margin-top:10px;width:100%}
+.lg{}
+#hud select{min-height:40px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:0 8px}
+#hud select option{color:#000}
+#leg{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:max-content;padding:8px 14px;font-size:14px;z-index:5;text-align:center;max-width:calc(100% - 24px)}
+#leg b{font-weight:700}
+#near{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:6;max-width:calc(100% - 24px)}
+#near b{display:block;font-size:16px}#near small{color:var(--mute)}
+#zoom{position:fixed;right:212px;bottom:40px;display:grid;z-index:5;overflow:hidden;padding:0}
+#zoom button{width:46px;height:46px;border:0;background:transparent;font-size:24px;font-weight:600}
+#zoom button+button{border-top:1px solid var(--line)}
+#zoom button:hover{background:rgba(255,255,255,.12)}
+#mini{position:fixed;right:12px;bottom:40px;width:190px;height:190px;z-index:5;padding:0;overflow:hidden}
+#mini canvas{width:100%;height:100%;display:block}
+#keys{position:fixed;right:12px;bottom:240px;padding:10px 12px;font-size:12px;color:var(--mute);z-index:5;line-height:1.7}
+#keys kbd{background:rgba(255,255,255,.12);border-radius:5px;padding:1px 6px;color:var(--ink);font:600 11px Inter}
+#status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;z-index:9;font-weight:600}
+#inapp{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:50;background:#fff;color:#0f1724;border-radius:14px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.4);font-size:14px}
+#inapp .ia{display:flex;gap:8px;margin-top:10px}#inapp .btn{color:#0f1724;border-color:#d6dbe4;min-height:44px}#inapp .btn.pri{background:#0f1724;color:#fff}#inapp .ia .btn:first-child{flex:1}
+#inapp small{display:block;margin-top:8px;color:#475569}
+#toast{position:fixed;left:50%;top:150px;transform:translateX(-50%);padding:10px 14px;z-index:9;font-size:14px;max-width:min(520px,90vw)}
+
+@media(max-width:900px){
+ #top{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));gap:6px}
+ #gear{display:block}
+ #brand{display:none;position:fixed;left:8px;right:8px;top:calc(72px + env(safe-area-inset-top));z-index:12;padding:16px}
+ body.set #brand{display:block}
+ body.set #top{z-index:30}
+ #brand h1{font-size:18px}
+ .ql{font-size:15px;margin-top:12px;color:var(--ink)}
+ .ql select{min-height:44px;width:100%;margin:6px 0 0;font-size:16px}
+ .ql input{width:22px;height:22px;vertical-align:-5px;margin-right:6px}
+ #setClose{display:block;min-height:48px}
+ #dayBar{padding:4px}
+ #dayBar button{min-height:48px;padding:4px 9px}
+ #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-height:52vh;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ #panel.min #panelBody{display:none}
+ #panelToggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;background:transparent;font-weight:700;font-size:15px;padding:0 16px}
+ #panelToggle::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:rgba(255,255,255,.3)}
+ #panelBody{padding:4px 14px 16px}
+ body.walking #panel{display:none}
+ .sl li button,.legendDays button{min-height:52px}
+ #card{left:0;right:0;width:auto;top:auto;bottom:0;max-height:70vh;border-radius:18px 18px 0 0;z-index:15;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+ #card h2{font-size:22px}
+ #card .links .btn{flex:1;justify-content:center;min-height:46px}
+ #mini{width:104px;height:104px;top:calc(132px + env(safe-area-inset-top));bottom:auto;right:8px}
+ #zoom{right:8px;top:calc(244px + env(safe-area-inset-top));bottom:auto}
+ #zoom button{width:52px;height:52px}
+ #keys{display:none}
+ #hud{left:8px;right:8px;transform:none;width:auto;max-width:none;bottom:calc(8px + env(safe-area-inset-bottom));gap:6px;padding:6px;flex-wrap:nowrap;justify-content:space-between}
+ #hud .btn{min-height:52px;padding:0 10px;font-size:15px;flex:1 1 0}
+ #hud .hold{font-size:22px;flex:1.3 1 0;background:rgba(255,255,255,.16)}
+ #hud #hView{font-size:12px;white-space:normal;line-height:1.1;padding:0 4px}
+ .lg{display:none}
+ #near{left:8px;right:8px;transform:none;width:auto;bottom:calc(76px + env(safe-area-inset-bottom));justify-content:space-between}
+ #near .btn{min-height:46px}
+ #leg{left:8px;right:120px;transform:none;width:auto;top:calc(72px + env(safe-area-inset-top));font-size:13px;text-align:left}
+ #toast{top:calc(140px + env(safe-area-inset-top))}
+ #setup .card{padding:20px}
+ #setup .row .btn{flex:1;min-height:50px;white-space:normal}
+ .cesium-viewer-bottom{bottom:calc(70px + env(safe-area-inset-bottom))!important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="inapp" hidden><b>Opened inside WhatsApp?</b> The 3D map works best in your phone's browser, and it only remembers your key there.<div class="ia"><button class="btn pri" id="iaOpen" type="button">Open in browser</button><button class="btn" id="iaCopy" type="button">Copy link</button><button class="btn" id="iaX" type="button" aria-label="Dismiss">✕</button></div><small id="iaHelp"></small></div>
+<section id="setup" hidden>
+ <div class="card glass">
+  <h1>Istanbul, street by street</h1>
+  <p>Walk or drive each day of your trip in 3D, from the hotel in Cihangir to every stop. You can also see the whole week from above, with each day's route in its own colour.</p>
+  <p><b style="color:#fff">For the Google Earth look</b> (real 3D buildings and streets), paste one free key below. It's saved only in this browser on this device.</p>
+  <ol>
+   <li><b>Easiest:</b> make a free account at <a href="https://ion.cesium.com/signup" target="_blank" rel="noopener">ion.cesium.com</a>, open <i>Access Tokens</i>, and copy the <i>Default</i> token (it starts with <code>eyJ</code>).</li>
+   <li><b>Or</b> a Google Maps Platform API key with the <i>Map Tiles API</i> turned on (it starts with <code>AIza</code>).</li>
+  </ol>
+  <input id="key" type="password" placeholder="Paste Cesium ion token or Google API key" autocomplete="off" spellcheck="false">
+  <div class="row">
+   <button class="btn pri" id="start" type="button">Start in Google 3D</button>
+   <button class="btn" id="startSat" type="button">Start without a key (flat photo, no 3D buildings)</button>
+  </div>
+  <small>Needs an internet connection. Works in Chrome or Edge on a laptop, and in Safari or Chrome on a phone (open it from a web link; see the instructions in the chat). Satellite imagery © Esri and partners. Routes © OpenStreetMap contributors (FOSSGIS routing).</small>
+ </div>
+</section>
+
+<div id="cz"></div>
+
+<div id="top" hidden>
+ <div id="brand" class="glass"><h1>Istanbul 3D Walk</h1><p>25 Dec – 1 Jan · Cihangir base</p><label class="ql">Sharpness <select id="qual"><option value="sharp">Sharp</option><option value="max">Maximum</option><option value="fast">Faster (laptop)</option></select></label><label class="ql">Speed <select id="hSpeed"><option value="4">Stroll</option><option value="12" selected>Brisk</option><option value="40">Fast-forward</option></select></label><label class="ql">Routes <select id="rmode"><option value="plan">As planned (walk + car)</option><option value="car">Car for every leg</option></select></label><label class="ql"><input type="checkbox" id="optArcs" checked> Lines between stops</label><label class="ql"><input type="checkbox" id="optStreets" checked> Street routes</label><details class="ql"><summary>Use my own key (optional)</summary><input id="ownKey" type="password" placeholder="Cesium ion token or Google key" autocomplete="off" style="width:100%;min-height:40px;margin-top:6px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.3);padding:0 10px;font-size:16px"><button class="btn" id="ownKeySave" type="button" style="margin-top:6px">Save &amp; reload</button></details><button class="btn" id="setClose" type="button">Done</button></div>
+ <button id="gear" class="glass" type="button" aria-label="Settings">⚙</button><nav id="dayBar" class="glass" aria-label="Days"></nav>
+</div>
+
+<aside id="panel" class="glass" hidden><button id="panelToggle" type="button">Plan ▾</button><div id="panelBody"></div></aside>
+
+<div id="leg" class="glass" hidden></div>
+<div id="near" class="glass" hidden><div><small>You're at</small><b id="nearName"></b></div><button class="btn pri" id="nearOpen" type="button">Open details<span class="lg"> (E)</span></button></div>
+
+<div id="hud" class="glass" hidden>
+ <button class="btn" id="hPrev" type="button" title="Previous stop (P)" aria-label="Previous stop">|◀<span class="lg"> Stop</span></button>
+ <button class="btn hold" id="hBack" type="button" title="Go back (S / ↓)" aria-label="Go back">↓</button>
+ <button class="btn" id="hPlay" type="button" title="Auto-play (Space)" aria-label="Auto-play">▶<span class="lg"> Auto-play</span></button>
+ <button class="btn hold" id="hFwd" type="button" title="Go forward (W / ↑)" aria-label="Go forward">↑</button>
+ <button class="btn" id="hNext" type="button" title="Next stop (N)" aria-label="Next stop"><span class="lg">Stop </span>▶|</button>
+ <button class="btn" id="hView" type="button" title="Switch view (V)">Eye level</button>
+ <button class="btn" id="hExit" type="button" aria-label="Back to map">Map<span class="lg"> view</span></button>
+</div>
+
+<div id="mini" class="glass" hidden><canvas id="miniC" width="380" height="380"></canvas></div>
+<div id="zoom" class="glass" hidden><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zOut" aria-label="Zoom out">−</button></div>
+<div id="keys" class="glass" hidden>Drive legs are sped up. Pause to let buildings sharpen.<br><kbd>W</kbd>/<kbd>↑</kbd> forward · <kbd>S</kbd>/<kbd>↓</kbd> back · drag to look<br><kbd>Space</kbd> auto-play · <kbd>N</kbd>/<kbd>P</kbd> next/prev stop<br><kbd>E</kbd> open place · <kbd>V</kbd> eye level / drone<br>Scroll, pinch or <kbd>+</kbd>/<kbd>−</kbd> to zoom</div>
+<div id="status" class="glass" hidden></div>
+<div id="toast" class="glass" hidden></div>
+<div id="card" class="glass" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Cesium.js"></script>
+<script>
+{
+/* ================= DATA ================= */
+const HOTEL={n:"Lord Morgan Exclusive Design, Cihangir",lat:41.0294,lon:28.9821};
+// m:1 = your pick, m:0 = added by Claude. via = how you reach this stop from the previous one. stay = estimated time there. opt = optional.
+const DAYS=[
+{d:"Fri 25 Dec",t:"Arrive & the Karaköy waterfront",a:"Karaköy · Galata · Galataport · all on foot",c:"#e5484d",
+ tip:"Leave the car at the hotel. Everything today is a 5–15 minute walk. Dessert of the day: Güllüoğlu.",s:[
+ {n:"Siena Coffee",lat:41.02599,lon:28.97532,t:"15:00",stay:"45 min",k:"Café",m:1,via:"walk",do:"Settle in after arriving. Artists draw a free portrait or caricature on your cup in under five minutes.",eat:"Latte or flat white.",know:"Open 11:00–21:00. Small and busy at weekends."},
+ {n:"Galata Tower",lat:41.02562,lon:28.97416,t:"16:00",stay:"1 h",k:"Sight",m:0,via:"walk",do:"Go up for a 360° view over the Golden Horn and the Bosphorus at sunset (around 16:45).",eat:"A simit from a cart outside.",know:"Queues build in the late afternoon, so arrive by about 15:45."},
+ {n:"Galataport",lat:41.0268,lon:28.9840,t:"17:15",stay:"1 h 30",k:"Waterfront & shopping",m:1,via:"walk",do:"Walk the waterfront promenade, browse the shops, and watch the Bosphorus light up. Istanbul Modern is here too.",eat:"Turkish coffee or hot salep by the water.",know:"Windy on the water, so bring a warm layer."},
+ {n:"Dönerci Hamdi Usta",lat:41.02512,lon:28.98183,t:"19:00",stay:"1 h 15",k:"Dinner",m:1,via:"walk",do:"Your first proper Turkish dinner, beside Galataport.",eat:"İskender et döner, the Hamdi döner burger, mercimek soup.",know:"Takes reservations. Opens 14:00 on Fridays."},
+ {n:"Karaköy Güllüoğlu",lat:41.0232,lon:28.9781,t:"20:30",stay:"45 min",k:"Dessert",m:1,via:"walk",do:"Istanbul's best-known baklava counter. Stand at the counter with tea like the locals.",eat:"Pistachio (fıstıklı) baklava, sütlü nuriye and a glass of tea.",know:"Pay at the till first, then hand over your ticket. It's a 10-minute uphill walk back to the hotel."}]},
+{d:"Sat 26 Dec",t:"Old City & the Golden Horn",a:"Grand Bazaar · Süleymaniye · Sirkeci · Tersane",c:"#3b82f6",
+ tip:"Drive to the old city (about 15 min) and park in an İSPARK car park near Sirkeci or Eminönü. Explore on foot, then drive 10 minutes to Tersane and back. The Grand Bazaar is closed on Sundays. Dessert of the day: Day Day.",s:[
+ {n:"Abiyer Karaköy",lat:41.02463,lon:28.97905,t:"09:00",stay:"1 h",k:"Breakfast",m:1,via:"walk",do:"Big breakfast before a walking day.",eat:"Turkish breakfast or eggs, fresh orange juice.",know:"Opens 08:00, on Mumhane Caddesi."},
+ {n:"Grand Bazaar + Day Day Pastanesi",lat:41.00958,lon:28.96805,t:"10:30",stay:"2 h",k:"Shopping + dessert",m:1,via:"drive",do:"Get lost in the covered lanes: lamps, ceramics, textiles, leather, jewellery. Haggle politely.",eat:"Day Day: elmalı kurabiye (apple cookies), acıbadem kurabiyesi, chocolate éclair.",know:"Day Day is open Mon–Sat 08:00–16:00 and sells out early."},
+ {n:"Süleymaniye + İstanbul Tasarım Müzesi",lat:41.01502,lon:28.96543,t:"12:45",stay:"1 h 15",k:"Museum",m:1,via:"walk",do:"The mosque courtyard, with a view over the Golden Horn. Then the İBB Design Museum, set in restored historic shops beside it.",eat:"Nothing here, since lunch is next.",know:"The museum is open Tue–Sun 10:00–18:00."},
+ {n:"Mr. Dumpling + Tanbu, Sirkeci",lat:41.01397,lon:28.9759,t:"14:15",stay:"1 h",k:"Lunch",m:1,via:"walk",do:"Dumplings from around the world. Tanbu is in the same streets of Sirkeci.",eat:"Traditional Turkish mantı, buuz, edamame.",know:"I couldn't pin Tanbu exactly, so it's grouped here. Collect the car afterwards."},
+ {n:"Tersane İstanbul",lat:41.03346,lon:28.96216,t:"15:45",stay:"1 h 45",k:"Waterfront & shopping",m:1,via:"drive",do:"A restored Ottoman shipyard on the Golden Horn, now shops, cafés and a waterfront promenade. Stay for sunset over the old city skyline.",eat:"Tea or coffee by the water.",know:"Open 10:00–22:00, with paid parking on site."},
+ {n:"Olden 1772",lat:41.01483,lon:28.97429,t:"18:30",stay:"2 h",k:"Dinner",m:1,via:"drive",do:"Dinner in a 250-year-old Ottoman inn with a rooftop. Very atmospheric.",eat:"Kaburga pide, carpaccio, Turkish meze and cocktails.",know:"Upscale, and reservations are strongly recommended. Valet parking available."}]},
+{d:"Sun 27 Dec",t:"Kadıköy, Moda & sunset at Ulus",a:"Kadıköy · Moda · Ulus · Nişantaşı",c:"#10b981",
+ tip:"Drive over the 15 July Bridge to Kadıköy (25–35 min). On the way back, the same bridge brings you out right below Ulus, so the sunset stop is on your route home. Dessert of the day: BOAC.",s:[
+ {n:"Swivel Cafe & Bakery",lat:40.99032,lon:29.02484,t:"10:00",stay:"1 h",k:"Breakfast",m:1,via:"drive",do:"Breakfast near the Kadıköy pier.",eat:"Iced lavender matcha or white chocolate mocha, with something savoury.",know:"Self-service. Park in a car park near the pier."},
+ {n:"Çilek Sokak",lat:40.99041,lon:29.03072,t:"11:15",stay:"1 h 15",k:"Shopping",m:1,via:"walk",do:"Very cheap fashion, accessories and makeup. The Kadıköy market streets are around the corner.",eat:"Nothing here, since lunch is next.",know:"Compare prices between shops, and carry some cash."},
+ {n:"ATM Burger",lat:40.98848,lon:29.02692,t:"12:45",stay:"1 h",k:"Lunch",m:1,via:"walk",do:"Big, juicy burgers.",eat:"The Boss Burger with onion rings.",know:"On Nailbey Sokak. Opens 12:00."},
+ {n:"Moda seafront + BOAC",lat:40.98455,lon:29.02776,t:"14:15",stay:"1 h 15",k:"Dessert & walk",m:1,via:"walk",do:"Take your ice cream down to the Moda seafront and walk along the water.",eat:"BOAC tiramisu soft serve or the pistachio-baklava ice cream.",know:"Busiest on weekend afternoons."},
+ {n:"Ulus Cafe",lat:41.06401,lon:29.03162,t:"16:00",stay:"1 h 15",k:"Sunset view",m:1,via:"drive",do:"Hilltop café in Ulus Park, with sweeping views of the Bosphorus and the bridge as the sun goes down and the lights come on.",eat:"Tea or a latte. Skip the desserts, since you had BOAC.",know:"Has parking. Reservations recommended at weekends."},
+ {n:"Develi Nişantaşı",lat:41.04789,lon:28.99325,t:"19:00",stay:"1 h 30",k:"Dinner",m:1,via:"drive",do:"A classic Anatolian kebab dinner, 10 minutes from the hotel.",eat:"Fıstıklı kebap, içli köfte, mixed meze.",know:"Book ahead. Use a car park, since street parking in Nişantaşı is hard."}]},
+{d:"Mon 28 Dec",t:"Up north: forest & the upper Bosphorus",a:"Sarıyer → Ayazağa → İstinye → Baltalimanı → Etiler",c:"#f59e0b",
+ tip:"This is the one long drive of the day: about 40 minutes up to Sarıyer. After that, each stop is 5–20 minutes from the last, heading back south. Dessert of the day: the soufflé at Nefes Vadi.",s:[
+ {n:"King İskenderoğlu",lat:41.18334,lon:29.04316,t:"09:00",stay:"1 h 30",k:"Breakfast",m:1,via:"drive",do:"The famous 1.8-metre Turkish breakfast on a terrace above the Bosphorus and forest. Doğa Cafe is next door if you want a coffee with a view.",eat:"King İskender breakfast with çay.",know:"Walk-in only and opens 07:00. Free parking."},
+ {n:"Turkcell Platinum Park + Nefes Vadi",lat:41.1160,lon:28.9945,t:"11:00",stay:"2 h 30",k:"Activities & lunch",m:1,via:"drive",do:"About 1.5 hours of archery, off-road tracks, ceramic painting or forest trails at Platinum Park. Then lunch at Nefes Vadi next door, by the fireplace.",eat:"Nefes Vadi: a light lunch, then the chocolate soufflé (sufle).",know:"Platinum Park is open 09:00–22:00, with free parking. About 20 minutes from Sarıyer."},
+ {n:"WOIST bike ride, İstinye",lat:41.11206,lon:29.05442,t:"14:00",stay:"1 h 15",k:"Activity",m:1,via:"drive",do:"Rent bikes and ride the waterfront path south towards Emirgan.",eat:"Tea on the waterfront.",know:"About 15 minutes from Platinum Park. Finish before dark (around 16:45)."},
+ {n:"Tepe Restaurant Lounge",lat:41.09203,lon:29.05077,t:"15:30",stay:"1 h 15",k:"Sunset drinks",m:1,via:"drive",do:"Watch the sunset over the Bosphorus and the bridge from the terrace.",eat:"Cocktails or coffee.",know:"5 minutes from İstinye. Book terrace seats. Valet parking. Go back to the hotel to rest before dinner (about 25 min)."},
+ {n:"Maison Mariel",lat:41.08074,lon:29.03358,t:"20:00",stay:"2 h",k:"Dinner",m:1,via:"drive",do:"Chic Mediterranean dinner in Etiler.",eat:"Mediterranean sharing plates and signature cocktails.",know:"Book ahead and dress smart. Valet parking."},
+ {n:"Midyeci Ahmet Akaretler",lat:41.04283,lon:29.00991,t:"22:15",stay:"30 min",k:"Late-night snack",m:1,opt:1,via:"drive",do:"A Beşiktaş late-night ritual, on the way back to the hotel.",eat:"Spicy stuffed mussels (midye dolma).",know:"Optional. Open until 05:30."}]},
+{d:"Tue 29 Dec",t:"The Asian shore & the zipline",a:"Beykoz → Göksu → Kuzguncuk → Kadıköy",c:"#a855f7",
+ tip:"This is the one long drive of the day: about 45 minutes over the Fatih Sultan Mehmet Bridge to Beykoz. Every stop after that is 15–20 minutes further south. Baykuş is closed on Mondays. Dessert of the day: Limon Lokal.",s:[
+ {n:"Baykuş Dağ Evi",lat:41.16204,lon:29.18626,t:"09:30",stay:"1 h 30",k:"Breakfast",m:1,via:"drive",do:"Mountain-house breakfast in the Beykoz forest, with cabins and a fireplace.",eat:"Serpme kahvaltı (spread breakfast), sucuk and plenty of tea.",know:"Book ahead. Free parking."},
+ {n:"Stiela Cafe",lat:41.07458,lon:29.07418,t:"11:30",stay:"1 h",k:"Coffee with a view",m:1,via:"drive",do:"Rooftop terrace on the Asian shore facing the Bosphorus.",eat:"Coffee or tea.",know:"In Göksu, about 20 minutes from Baykuş. Free parking."},
+ {n:"Zippline Nakkaştepe + Kuzguncuk",lat:41.03651,lon:29.04043,t:"13:00",stay:"2 h",k:"Activity & lunch",m:1,via:"drive",do:"Zip down the cable with views of the Bosphorus Bridge (the ride itself is short). Then walk down to Kuzguncuk's colourful wooden houses for lunch.",eat:"A light lunch at a Kuzguncuk café.",know:"Open 11:00–19:00 and quieter on weekdays. About 20 minutes from Stiela."},
+ {n:"Limon Lokal",lat:40.98334,lon:29.02347,t:"15:30",stay:"45 min",k:"Dessert",m:1,via:"drive",do:"Dessert in Moda, then walk the seafront until dinner.",eat:"Lemon sorbet served in a hollowed Fethiye lemon, and fresh lemonade.",know:"About 15 minutes from Kuzguncuk. Park once and walk to dinner."},
+ {n:"Betro Burger Kadıköy",lat:40.9884,lon:29.02745,t:"18:00",stay:"1 h",k:"Dinner",m:1,via:"walk",do:"A popular burger spot, a 5-minute walk from Limon Lokal.",eat:"Klasik Betro Burger, chicken tenders.",know:"No reservations, so expect a short wait. The drive back to the hotel takes 30–35 minutes."}]},
+{d:"Wed 30 Dec",t:"Bosphorus cruise & the west side",a:"Karaköy → Başakşehir → Küçükçekmece",c:"#ec4899",
+ tip:"The morning is on foot from the hotel. The one long drive is about 45 minutes west, and after that each stop is about 15 minutes apart. The drive home takes about 45 minutes. Dessert of the day: The LoQma.",s:[
+ {n:"Bosphorus boat trip from Karaköy",lat:41.0214,lon:28.9762,t:"10:30",stay:"1 h 30",k:"Boat trip",m:1,via:"walk",do:"A loop of about 1.5 hours up the Bosphorus and back, past palaces, yalı mansions and both bridges.",eat:"Tea is served on board.",know:"Turyol boats leave from Karaköy pier. In winter, sailings depend on the weather."},
+ {n:"Prados Pasta or Balık Dürüm",lat:41.02505,lon:28.97877,t:"12:15",stay:"45 min",k:"Lunch",m:1,via:"walk",do:"Two lunch spots a few steps apart, on Karaköy's umbrella street. Pick one.",eat:"Prados: mushroom chicken pasta finished in the cheese wheel. Mehmet Usta: grilled mackerel wrap with ayran.",know:"Then walk back to the hotel for the car."},
+ {n:"Ruum Coffee",lat:41.06543,lon:28.68834,t:"14:15",stay:"1 h",k:"Café",m:1,opt:1,via:"drive",do:"A garden café with rooftop seating and a fireplace in leafy Bahçeşehir.",eat:"Their matcha or a coffee.",know:"Optional. Bnova is 500 m away if you prefer. Skip both and go straight to The LoQma if you're running late."},
+ {n:"The LoQma Başakşehir",lat:41.09377,lon:28.77383,t:"15:45",stay:"45 min",k:"Dessert",m:1,via:"drive",do:"New-generation lokma, crispy and not greasy.",eat:"Chocolate lokma, or churros, with a coffee.",know:"They've moved to Başakşehir (NidaPark area), which is where the pin is. Free parking. About 15 minutes from Ruum."},
+ {n:"Samsaland + Zez Lounge",lat:41.0115,lon:28.7650,t:"17:00",stay:"3 h",k:"Dinner & lounge",m:1,via:"drive",do:"Dinner at Samsaland, then Zez Lounge in the same complex for shisha, live music and sıra gecesi nights.",eat:"Grills and salads, then tea and shisha.",know:"About 15 minutes from The LoQma. Free parking. The drive back to Cihangir takes about 45 minutes."}]},
+{d:"Thu 31 Dec",t:"Nişantaşı, İstiklal & New Year's Eve",a:"Nişantaşı · Akaretler · İstiklal · Galataport",c:"#6366f1",
+ tip:"Drive to Nişantaşı (10 min) in the morning and have the car back at the hotel by about 15:30, because roads around Taksim close on New Year's Eve. Everything after that is on foot. Dessert of the day: Michetta.",s:[
+ {n:"Çeşme Bazlama Kahvaltı",lat:41.04938,lon:28.99479,t:"09:30",stay:"1 h 30",k:"Breakfast",m:1,via:"drive",do:"An all-you-can-eat Turkish breakfast in Nişantaşı.",eat:"Bazlama, gözleme, hot pişi, homemade jams, endless tea.",know:"Fixed price per person. Open 09:00–17:00. Use a car park."},
+ {n:"Nişantaşı + Michetta",lat:41.04941,lon:28.992,t:"11:15",stay:"1 h 45",k:"Shopping + dessert",m:1,via:"walk",do:"Boutiques along Abdi İpekçi and Teşvikiye, with a break at Michetta.",eat:"Michetta: a fruit croissant or tiramisu, with a cappuccino.",know:"Everything here is a short walk from the breakfast spot."},
+ {n:"Say Cheese or Choys, Akaretler",lat:41.0443,lon:29.0006,t:"13:30",stay:"1 h",k:"Lunch",m:1,via:"drive",do:"Two of your picks, 100 m apart. Choose your mood.",eat:"Say Cheese: pasta finished in a cheese wheel. Choys: hot chicken or the Truffle Burger.",know:"About 5 minutes from Nişantaşı. Then drive back to the hotel and leave the car."},
+ {n:"Çiçek Pasajı & İstiklal",lat:41.03493,lon:28.97858,t:"16:00",stay:"1 h 30",k:"Walk & shopping",m:1,via:"walk",do:"The historic Flower Passage (I think this is your \"roses street\"), then İstiklal with its red nostalgic tram and the stone roses on Casa Botter's façade.",eat:"Hot roasted chestnuts.",know:"About 10 minutes on foot from the hotel. It gets very crowded towards evening on New Year's Eve."},
+ {n:"Loi Bosphorus — NYE dinner",lat:41.02522,lon:28.98166,t:"20:00",stay:"3 h 30",k:"New Year's Eve",m:1,via:"walk",do:"New Year's Eve dinner on the terrace, with the Bosphorus right there.",eat:"Seafood, oysters and cocktails.",know:"Book their NYE set menu early. It's about a 10-minute walk from the hotel."},
+ {n:"Midnight on the Galataport waterfront",lat:41.0278,lon:28.9862,t:"23:40",stay:"45 min",k:"Countdown",m:0,via:"walk",do:"Count down by the water and watch the fireworks over the Bosphorus.",eat:"Bring something warm to drink.",know:"Big crowds, so keep phones and wallets in front pockets."}]},
+{d:"Fri 1 Jan",t:"Slow morning & the airport",a:"Pera · leave at 12:00",c:"#84cc16",
+ tip:"Pack before breakfast and leave for the airport at 12:00. It's about 45–60 minutes by car to IST or about 45 minutes to SAW.",s:[
+ {n:"Mornings in Pera",lat:41.03235,lon:28.97611,t:"09:30",stay:"1 h 15",k:"Breakfast",m:1,via:"walk",do:"A last slow breakfast, 10 minutes' walk from the hotel.",eat:"Eggs Benedict or French toast.",know:"Opens 07:30. Check it's open on the public holiday."},
+ {n:"Last look at Galataport",lat:41.0268,lon:28.9840,t:"11:00",stay:"30 min",k:"Walk",m:0,opt:1,via:"walk",do:"One last walk along the water.",eat:"A Turkish coffee.",know:"Optional. Be back at the hotel by 11:45 to load the car."}]}
+];
+// Not scheduled — far or duplicate places. Swap one in only if you want.
+const EXTRAS=[
+ {n:"The Country Coffee",lat:41.19824,lon:28.91311,t:"Optional",stay:"45 min",k:"Café",m:1,opt:1,do:"A country-style café on the edge of Belgrad Forest.",eat:"Coffee and something small.",know:"Far north-west. It fits best on Day 4 straight after King İskenderoğlu (about 25 min), but that makes the day longer."},
+ {n:"Bnova Coffee & Break",lat:41.06357,lon:28.68188,t:"Optional",stay:"1 h",k:"Café",m:1,opt:1,do:"A rooftop café in Bahçeşehir.",eat:"Coffee and a quick bite.",know:"500 m from Ruum Coffee (Day 6), so go to one or the other."},
+ {n:"Tersbus Coffee, Avcılar",lat:40.99929,lon:28.69207,t:"Optional",stay:"1 h 30",k:"Night café",m:1,opt:1,do:"A café in an old bus, with campfires and toasted marshmallows.",eat:"Hot drinks and marshmallows.",know:"Far west, open 17:00–02:00. Swap it in for Zez Lounge on Day 6 rather than doing both."},
+ {n:"Backhaus (Atrium, Ataköy)",lat:40.98864,lon:28.84561,t:"Optional",stay:"45 min",k:"Bakery café",m:1,opt:1,do:"A bakery café chain.",eat:"Cappuccino and a pastry.",know:"Any Backhaus branch you pass will do. This one is 25 minutes west."},
+ {n:"Develi1912 Florya",lat:40.96266,lon:28.80739,t:"Optional",stay:"1 h 30",k:"Kebab restaurant",m:1,opt:1,do:"Another Develi branch, on the west side.",eat:"Develi kebap, fıstıklı kebap, lahmacun.",know:"You already have Develi Nişantaşı on Day 3. Swap to this branch only if you'd rather eat on the west side on Day 6."}
+];
+const VIA={walk:"Walk",drive:"Drive",ferry:"Ferry"};
+
+/* ================= helpers ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const R=6371000,rad=x=>x*Math.PI/180,deg=x=>x*180/Math.PI;
+function dist(a,b){const dl=rad(b.lat-a.lat),dn=rad(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function bearing(a,b){const y=Math.sin(rad(b.lon-a.lon))*Math.cos(rad(b.lat)),x=Math.cos(rad(a.lat))*Math.sin(rad(b.lat))-Math.sin(rad(a.lat))*Math.cos(rad(b.lat))*Math.cos(rad(b.lon-a.lon));return Math.atan2(y,x)}
+const gmaps=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.n.split(/ \+ | — |: /)[0]+' Istanbul');
+const sview=s=>`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lon}`;
+function toast(msg,ms=4000){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,ms)}
+function status(msg){const s=$('status');if(!msg){s.hidden=true;return}s.textContent=msg;s.hidden=false}
+
+/* ================= in-app browser (WhatsApp etc.) ================= */
+(()=>{
+  const ua=navigator.userAgent||'',iOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
+  const inApp=/WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|musical_ly|; wv\)/i.test(ua)||(iOS&&/AppleWebKit/i.test(ua)&&!/Safari\//i.test(ua)&&!/CriOS|FxiOS|EdgiOS/i.test(ua));
+  if(!inApp||!/^https?:/.test(location.protocol))return;
+  const b=$('inapp');b.hidden=false;
+  const url=location.href;
+  $('iaOpen').textContent=iOS?'Open in Safari':android?'Open in Chrome':'Open in browser';
+  $('iaHelp').textContent=iOS?"If nothing happens, tap the ⋯ or share button and choose Open in Safari.":"If nothing happens, tap ⋮ in the top corner and choose Open in Chrome (or Open in browser).";
+  $('iaOpen').onclick=()=>{
+    if(android)location.href='intent://'+location.host+location.pathname+location.search+location.hash+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end';
+    else if(iOS)location.href='x-safari-'+url;
+    else window.open(url,'_blank');
+  };
+  $('iaCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('iaCopy').textContent='Copied'}catch(e){prompt?0:0;$('iaHelp').textContent='Copy this link: '+url}};
+  $('iaX').onclick=()=>b.hidden=true;
+})();
+
+/* ================= setup ================= */
+if(/claudeusercontent|claude\.ai/.test(location.hostname)){
+  document.querySelector('#setup .card').insertAdjacentHTML('afterbegin','<p style="background:#e5484d;color:#fff;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:600">This is Claude\'s preview, which blocks the 3D map. Download this file, then open it from your Downloads folder in Chrome or Edge.</p>');
+}
+$('key').value=store.get('ist3d-key')||'';
+$('qual').value=store.get('ist3d-q')||'sharp';$('qual').onchange=applyQuality;
+$('ownKey').value=store.get('ist3d-key')||'';$('ownKeySave').onclick=()=>{store.set('ist3d-key',$('ownKey').value.trim());location.reload()};
+$('rmode').value=store.get('ist3d-rm')||'plan';$('rmode').onchange=changeRouteMode;
+$('optArcs').onchange=()=>styleDay();$('optStreets').onchange=()=>styleDay();
+$('start').onclick=()=>boot($('key').value.trim());
+const IN_CLAUDE=/claudeusercontent|claude\.ai/.test(location.hostname);
+if(IN_CLAUDE)$('setup').hidden=false;
+else addEventListener('DOMContentLoaded',()=>boot(store.get('ist3d-key')||''));
+$('startSat').onclick=()=>boot('');
+$('key').addEventListener('keydown',e=>{if(e.key==='Enter')boot($('key').value.trim())});
+
+const PHONE=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<900;
+let viewer,scene,tileset=null,hasTiles=false,cur=-1,mode='map';
+const routes=[];// per day: {pts:[{lat,lon,leg}], cum:[], stopS:[], legs:[{via,from,to}] }
+const dayEnts=[],pinEnts=[],arcEnts=[];
+
+async function boot(key){
+  if(typeof Cesium==='undefined'){toast('Could not load the 3D engine. Check your internet connection and reload.',8000);return}
+  store.set('ist3d-key',key);
+  $('setup').hidden=true;
+  status('Loading Istanbul…');
+  viewer=new Cesium.Viewer('cz',{animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,
+    baseLayer:false});
+  (async()=>{
+    try{viewer.imageryLayers.add(Cesium.ImageryLayer.fromProviderAsync(await Cesium.ArcGisMapServerImageryProvider.fromUrl('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer')))}
+    catch(e){console.warn(e);viewer.imageryLayers.addImageryProvider(new Cesium.OpenStreetMapImageryProvider({url:'https://tile.openstreetmap.org/'}));if(!hasTiles)toast("Satellite imagery didn't load, so I'm showing a street map instead.",6000)}
+  })();
+  scene=viewer.scene;
+  applyQuality();
+  scene.globe.depthTestAgainstTerrain=false;
+  scene.screenSpaceCameraController.minimumZoomDistance=5;scene.screenSpaceCameraController.maximumZoomDistance=200000;
+  viewer.clock.currentTime=Cesium.JulianDate.fromIso8601('2026-12-26T10:00:00Z');
+  {
+    try{
+      let ts;
+      if(key&&/^AIza/.test(key)) ts=await Cesium.createGooglePhotorealistic3DTileset({key,onlyUsingWithGoogleGeocoder:true},tsOpts());
+      else {if(key)Cesium.Ion.defaultAccessToken=key;ts=await Cesium.createGooglePhotorealistic3DTileset({onlyUsingWithGoogleGeocoder:true},tsOpts());}
+      tileset=ts;hasTiles=true;applyQuality();
+      scene.primitives.add(ts);scene.globe.show=false;hasTiles=true;
+      ts.tileFailed.addEventListener(()=>{if(!boot.warned){boot.warned=1;toast("Some 3D tiles didn't load. Check your connection, or add your own key in Settings.",7000)}});
+    }catch(err){console.warn(err);toast("The 3D city couldn't load right now, so you're seeing satellite view. Try reloading, or add your own key in Settings.",9000)}
+  }
+  $('top').hidden=false;$('panel').hidden=false;if(PHONE||innerWidth<=900)$('panel').classList.add('min');$('zoom').hidden=false;
+  buildDayBar();buildPins();buildArcs();
+  status('');
+  goOverview(true);
+  setupInput();
+  scene.preRender.addEventListener(tick);
+  traceAll();
+}
+
+/* ================= sharpness ================= */
+function tsOpts(){return PHONE?{cacheBytes:384*1024*1024,maximumCacheOverflowBytes:128*1024*1024}:{}}
+function applyQuality(){
+  if(!viewer)return;
+  const q=$('qual').value;store.set('ist3d-q',q);
+  viewer.useBrowserRecommendedResolution=q==='fast';
+  viewer.resolutionScale=PHONE&&q!=='fast'?Math.min(1,2/(devicePixelRatio||1)):1;
+  try{scene.msaaSamples=q==='fast'||PHONE?1:4}catch(e){}
+  scene.postProcessStages.fxaa.enabled=q!=='max';
+  scene.globe.maximumScreenSpaceError=q==='fast'?2:1;
+  if(tileset){tileset.maximumScreenSpaceError=(q==='max'?2:q==='sharp'?4:16)*(PHONE&&q!=='fast'?2:1);tileset.dynamicScreenSpaceError=q==='fast';tileset.foveatedScreenSpaceError=q==='fast';tileset.skipLevelOfDetail=false;tileset.cullRequestsWhileMoving=false;tileset.preferLeaves=q!=='fast';tileset.progressiveResolutionHeightFraction=q==='fast'?.3:0}
+  scene.fog.enabled=!hasTiles?true:q==='fast';
+}
+/* ================= routing ================= */
+async function leg(a,b,via){
+  const key=`ist3d-r2:${via}:${a.lat},${a.lon};${b.lat},${b.lon}`;
+  const c=store.get(key);if(c)try{return JSON.parse(c)}catch(e){}
+  let pts=null;
+  if(via!=='ferry'){
+    const prof=via==='walk'?'routed-foot':'routed-car';
+    try{
+      const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),9000);
+      const r=await fetch(`https://routing.openstreetmap.de/${prof}/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`,{signal:ctl.signal});
+      clearTimeout(tm);
+      if(r.ok){const j=await r.json();const co=j.routes&&j.routes[0]&&j.routes[0].geometry.coordinates;if(co&&co.length>1)pts=co.map(([lon,lat])=>({lon,lat}))}
+    }catch(e){}
+  }
+  if(!pts){traceAll.fallback=true;const d=dist(a,b),n=Math.max(2,Math.ceil(d/40));pts=[];for(let i=0;i<=n;i++){const f=i/n;pts.push({lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f})}}
+  else{pts.unshift({lat:a.lat,lon:a.lon});pts.push({lat:b.lat,lon:b.lon});if(via!=='ferry')store.set(key,JSON.stringify(pts))}
+  return pts;
+}
+async function traceDay(i){
+  const d=DAYS[i],nodes=[HOTEL,...d.s];
+  const pts=[],cum=[],stopS=[0],legs=[];
+  for(let k=1;k<nodes.length;k++){
+    const via=routeMode()==='car'?'drive':d.s[k-1].via;const seg=await leg(nodes[k-1],nodes[k],via);
+    const from=cum.length?cum[cum.length-1]:0;
+    seg.forEach((p,j)=>{
+      if(pts.length&&j===0)return;
+      if(!pts.length){pts.push({lat:p.lat,lon:p.lon,leg:0});cum.push(0);return}
+      cum.push(cum[cum.length-1]+dist(pts[pts.length-1],p));pts.push({lat:p.lat,lon:p.lon,leg:k-1});
+    });
+    stopS.push(cum[cum.length-1]);legs.push({via,from,to:cum[cum.length-1]});
+  }
+  routes[i]={pts,cum,stopS,legs,total:cum[cum.length-1]};
+  drawRoute(i);
+}
+function routeMode(){return $('rmode').value}
+let tracing=null;
+async function traceAll(){
+  if(tracing)return tracing;
+  tracing=(async()=>{
+  for(let i=0;i<DAYS.length;i++){toast(`Tracing street routes… day ${i+1} of ${DAYS.length}`,60000);await traceDay(i)}
+  $('toast').hidden=true;
+  if(traceAll.fallback)toast("Street routing didn't answer for some legs, so those are drawn as straight lines.",7000);
+  if(cur>=0)renderPanel();
+  })();
+  await tracing;tracing=null;
+}
+async function changeRouteMode(){
+  store.set('ist3d-rm',routeMode());
+  if(mode==='walk')exitWalk();
+  traceAll.fallback=false;
+  await traceAll();
+  if(cur>=0){renderPanel();toast(routeMode()==='car'?'Every leg now follows the car route.':'Back to the plan: short hops on foot, longer ones by car.',4000)}
+}
+
+/* ================= entities ================= */
+function pinImage(color,label,shape){
+  const c=document.createElement('canvas');c.width=64;c.height=84;const g=c.getContext('2d');
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(32,80,10,3,0,0,7);g.fill();
+  g.fillStyle=color;g.strokeStyle='#fff';g.lineWidth=4;
+  g.beginPath();
+  if(shape==='d'){g.moveTo(32,4);g.lineTo(58,30);g.lineTo(32,56);g.lineTo(6,30);g.closePath()}
+  else{g.arc(32,30,25,0,7)}
+  g.fill();g.stroke();
+  g.beginPath();g.moveTo(24,52);g.lineTo(32,78);g.lineTo(40,52);g.fillStyle=color;g.fill();
+  g.fillStyle='#fff';g.font='bold 26px Inter,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(label,32,31);
+  return c.toDataURL();
+}
+function buildPins(){
+  const hp=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(HOTEL.lon,HOTEL.lat),
+    billboard:{image:pinImage('#e2a014','H','c'),verticalOrigin:Cesium.VerticalOrigin.BOTTOM,heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY,scale:.75,scaleByDistance:new Cesium.NearFarScalar(200,1,40000,.55)},
+    label:{text:'Your hotel',font:'600 14px Inter,sans-serif',fillColor:Cesium.Color.WHITE,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#0f1724').withAlpha(.85),verticalOrigin:Cesium.VerticalOrigin.BOTTOM,pixelOffset:new Cesium.Cartesian2(0,-62),heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,25000)}});
+  hp.ist={hotel:1};
+  DAYS.forEach((d,i)=>d.s.forEach((s,j)=>{
+    const e=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(s.lon,s.lat),
+      billboard:{image:pinImage(d.c,String(j+1),s.m?'c':'d'),color:s.opt?Cesium.Color.WHITE.withAlpha(.75):Cesium.Color.WHITE,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY,scale:.7,scaleByDistance:new Cesium.NearFarScalar(150,1,40000,.45)},
+      label:{text:s.n+(s.opt?' (optional)':''),font:'600 14px Inter,sans-serif',fillColor:Cesium.Color.WHITE,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString(d.c).withAlpha(.9),verticalOrigin:Cesium.VerticalOrigin.BOTTOM,pixelOffset:new Cesium.Cartesian2(0,-60),heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,2500)}});
+    e.ist={i,j};pinEnts.push(e);
+  }));
+  EXTRAS.forEach((s,j)=>{
+    const e=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(s.lon,s.lat),
+      billboard:{image:pinImage('#64748b','+','c'),verticalOrigin:Cesium.VerticalOrigin.BOTTOM,heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY,scale:.6,scaleByDistance:new Cesium.NearFarScalar(150,1,40000,.45)},
+      label:{text:s.n+' (optional)',font:'600 14px Inter,sans-serif',fillColor:Cesium.Color.WHITE,showBackground:true,backgroundColor:Cesium.Color.fromCssColorString('#64748b').withAlpha(.9),verticalOrigin:Cesium.VerticalOrigin.BOTTOM,pixelOffset:new Cesium.Cartesian2(0,-56),heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:Number.POSITIVE_INFINITY,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,2500)}});
+    e.ist={i:'x',j};pinEnts.push(e);
+  });
+}
+function arcPos(a,b){
+  const d=dist(a,b),peak=Math.min(60+d*0.12,2200),base=hasTiles?70:4,n=48,out=[];
+  for(let k=0;k<=n;k++){const t=k/n;out.push(Cesium.Cartesian3.fromDegrees(a.lon+(b.lon-a.lon)*t,a.lat+(b.lat-a.lat)*t,base+Math.sin(Math.PI*t)*peak))}
+  return out;
+}
+function buildArcs(){
+  DAYS.forEach((d,i)=>{
+    const col=Cesium.Color.fromCssColorString(d.c),nodes=[HOTEL,...d.s];arcEnts[i]=[];
+    for(let k=1;k<nodes.length;k++){
+      arcEnts[i].push(viewer.entities.add({polyline:{positions:arcPos(nodes[k-1],nodes[k]),width:11,arcType:Cesium.ArcType.NONE,
+        material:new Cesium.PolylineArrowMaterialProperty(col),depthFailMaterial:new Cesium.PolylineArrowMaterialProperty(col.withAlpha(.45))}}));
+    }
+  });
+}
+function drawRoute(i){
+  const r=routes[i];if(dayEnts[i])viewer.entities.remove(dayEnts[i]);
+  const col=Cesium.Color.fromCssColorString(DAYS[i].c);
+  dayEnts[i]=viewer.entities.add({polyline:hasTiles?{positions:Cesium.Cartesian3.fromDegreesArray(r.pts.flatMap(p=>[p.lon,p.lat])),width:6,clampToGround:true,classificationType:Cesium.ClassificationType.BOTH,material:col}:{positions:Cesium.Cartesian3.fromDegreesArrayHeights(r.pts.flatMap(p=>[p.lon,p.lat,3])),width:6,material:col}});
+  styleDay();
+}
+function styleDay(){
+  const showArcs=$('optArcs').checked,showStreets=$('optStreets').checked;
+  arcEnts.forEach((list,i)=>list.forEach(e=>{const on=cur<0||i===cur;e.show=showArcs&&on;
+    const c=Cesium.Color.fromCssColorString(DAYS[i].c);e.polyline.material=new Cesium.PolylineArrowMaterialProperty(c.withAlpha(mode==='walk'?.7:1));e.polyline.width=cur<0?9:13}));
+  dayEnts.forEach((e,i)=>{if(!e)return;const on=cur<0||i===cur;e.show=showStreets&&(on||(mode==='map'&&cur>=0));
+    e.polyline.material=Cesium.Color.fromCssColorString(DAYS[i].c).withAlpha(on?1:.28);e.polyline.width=on?(mode==='walk'?10:6):4});
+  pinEnts.forEach(e=>{const on=e.ist.i==='x'?cur<0:(cur<0||e.ist.i===cur);e.show=on;});
+}
+
+/* ================= UI: day bar & panel ================= */
+function buildDayBar(){
+  $('dayBar').innerHTML=`<button type="button" data-i="-1" style="--c:#334155"><small>Whole trip</small><b><i></i>Overview</b></button>`+DAYS.map((d,i)=>`<button type="button" data-i="${i}" style="--c:${d.c}"><small>${esc(d.d)}</small><b><i></i>Day ${i+1}</b></button>`).join('');
+  $('dayBar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i<0)goOverview();else goDay(i)};
+  $('panelToggle').onclick=()=>{$('panel').classList.toggle('min');panelLabel()};
+  $('gear').onclick=()=>document.body.classList.toggle('set');$('setClose').onclick=()=>document.body.classList.remove('set');
+}
+function panelLabel(){const m=$('panel').classList.contains('min');$('panelToggle').textContent=(cur<0?'Whole trip plan':`Day ${cur+1} · ${DAYS[cur].t}`)+(m?'  ▴':'  ▾')}
+function renderPanel(){
+  panelLabel();
+  [...$('dayBar').children].forEach(b=>b.classList.toggle('on',+b.dataset.i===cur));
+  const pb=$('panelBody');
+  if(cur<0){
+    pb.style.setProperty('--c','#94a3b8');
+    pb.innerHTML=`<div class="dh"><small>25 December – 1 January</small><h2>The whole trip from above</h2><p>Each colour is one day, starting from your hotel (H).</p></div>
+    <div class="legendDays">${DAYS.map((d,i)=>`<button type="button" data-i="${i}" style="--c:${d.c}"><i></i><span><b>Day ${i+1} · ${esc(d.t)}</b><small>${esc(d.d)} · ${d.s.length} stops</small></span></button>`).join('')}</div>
+    <h3 class="xh">Optional extras (not scheduled)</h3><div class="legendDays">${EXTRAS.map((s,j)=>`<button type="button" data-x="${j}" style="--c:#94a3b8"><i></i><span><b>${esc(s.n)}</b><small>${esc(s.k)} · stay ~${esc(s.stay)}</small></span></button>`).join('')}</div>
+    <p class="note">Round pins are your places and diamond pins are ones I added. Click any pin for details. Lines follow real streets for walking and driving where routing is available. Grey pins are optional extras that aren't on any day. Each day has at most one long drive, and every stop after it is a short hop.</p>`;
+    pb.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>goDay(+b.dataset.i));
+    pb.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const s=EXTRAS[+b.dataset.x];flyTo(s);openCard('x',+b.dataset.x)});
+    return;
+  }
+  const d=DAYS[cur],r=routes[cur];
+  pb.style.setProperty('--c',d.c);
+  pb.innerHTML=`<div class="dh"><small>${esc(d.d)} · Day ${cur+1}</small><h2>${esc(d.t)}</h2><p>${esc(d.a)}</p></div>
+   <p class="tipbox">${esc(d.tip)}</p>
+   <div class="acts"><button class="btn pri" id="pWalk" type="button">${mode==='walk'?'Restart this day':'Walk / drive this day'}</button><button class="btn" id="pMap" type="button">Day from above</button></div>
+   <ol class="sl">${d.s.map((s,j)=>`<li><div class="via">${VIA[routeMode()==='car'?'drive':s.via]}${r?` · ${fmtKm(r.legs[j].to-r.legs[j].from)}`:''}</div><button type="button" data-j="${j}"><span class="n ${s.m?'':'cl'}"><span>${j+1}</span></span><span><b>${esc(s.n)}</b><small>${esc(s.t)} · stay ~${esc(s.stay)} · ${esc(s.k)}${s.opt?' · Optional':''}</small></span></button></li>`).join('')}</ol>`;
+  $('pWalk').onclick=()=>startWalk(cur,0);
+  $('pMap').onclick=()=>{if(mode==='walk')exitWalk();flyDay(cur)};
+  pb.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(mode==='walk')jumpStop(j);else{flyStop(cur,j);openCard(cur,j)}});
+}
+const fmtKm=m=>m<950?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
+
+/* ================= card ================= */
+function openCard(i,j){
+  const X=i==='x',d=X?{c:'#64748b',s:EXTRAS}:DAYS[i],s=d.s[j],c=$('card');
+  c.style.setProperty('--c',d.c);
+  c.innerHTML=`<button class="x" type="button" aria-label="Close">✕</button>
+   <h2>${esc(s.n)}</h2>
+   <div class="tagrow"><span class="tag d">${X?'Optional extra':`Day ${i+1} · stop ${j+1}`}</span><span class="tag">${esc(s.t)}</span><span class="tag">Stay ~${esc(s.stay)}</span><span class="tag">${esc(s.k)}</span>${s.opt&&!X?'<span class="tag">Optional</span>':''}<span class="tag">${s.m?'Your pick':'Added by Claude'}</span></div>
+   <h3>What to do</h3><p>${esc(s.do)}</p>
+   <h3>What to eat & drink</h3><p>${esc(s.eat)}</p>
+   <h3>Good to know</h3><p>${esc(s.know)}</p>
+   ${X?'':`<h3>Getting here</h3><p>${VIA[s.via]} from ${j?esc(d.s[j-1].n):'your hotel'}.</p>`}
+   <div class="links">${X||(mode==='walk'&&cur===i)?'':`<button class="btn pri" type="button" id="cWalk">Walk here</button>`}<a class="btn" href="${sview(s)}" target="_blank" rel="noopener">Street View ↗</a><a class="btn" href="${gmaps(s)}" target="_blank" rel="noopener">Google Maps ↗</a></div>`;
+  c.hidden=false;
+  c.querySelector('.x').onclick=()=>c.hidden=true;
+  const w=c.querySelector('#cWalk');if(w)w.onclick=()=>{c.hidden=true;startWalk(i,j+1)};
+}
+
+/* ================= map camera ================= */
+function goOverview(instant){
+  if(mode==='walk')exitWalk();
+  cur=-1;mode='map';renderPanel();styleDay();$('card').hidden=true;
+  const dest=Cesium.Cartesian3.fromDegrees(28.90,40.80,50000);
+  const o={heading:Cesium.Math.toRadians(8),pitch:Cesium.Math.toRadians(-52),roll:0};
+  if(instant)viewer.camera.setView({destination:dest,orientation:o});else viewer.camera.flyTo({destination:dest,orientation:o,duration:2.2});
+}
+function goDay(i){
+  cur=i;
+  if(mode==='walk'){startWalk(i,0);return}
+  renderPanel();styleDay();flyDay(i);
+}
+function flyDay(i){
+  const pts=[HOTEL,...DAYS[i].s].map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat));
+  const bs=Cesium.BoundingSphere.fromPoints(pts);
+  viewer.camera.flyToBoundingSphere(bs,{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(15),Cesium.Math.toRadians(-48),Math.max(bs.radius*3,1800)),duration:2});
+}
+function flyTo(s){viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(s.lon,s.lat,hasTiles?40:0),60),{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20),Cesium.Math.toRadians(-35),hasTiles?420:900),duration:1.8})}
+function flyStop(i,j){
+  const s=DAYS[i].s[j];
+  viewer.camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartesian3.fromDegrees(s.lon,s.lat,hasTiles?40:0),60),{offset:new Cesium.HeadingPitchRange(Cesium.Math.toRadians(20),Cesium.Math.toRadians(-35),hasTiles?420:900),duration:1.8});
+}
+
+/* ================= walk mode ================= */
+const W={s:0,yaw:0,pitch:-0.08,zoom:0,auto:false,fw:0,h:null,last:0,near:-1,dir:0};
+let meEnt=null,meCart=null;
+function meImage(car){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(37,99,235,.25)';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#2563eb';g.strokeStyle='#fff';g.lineWidth=5;g.beginPath();g.arc(32,32,17,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.font='bold 18px Inter,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(car?'CAR':'YOU',32,33);return c.toDataURL()}
+const meImgs={};
+function ensureMe(){if(meEnt)return;meImgs.walk=meImage(0);meImgs.car=meImage(1);
+  meEnt=viewer.entities.add({position:new Cesium.CallbackProperty(()=>meCart,false),billboard:{image:meImgs.walk,scale:.75,disableDepthTestDistance:Number.POSITIVE_INFINITY}});}
+function startWalk(i,stopIndex){
+  ensureMe();document.body.classList.add('walking');document.body.classList.remove('set');
+  cur=i;mode='walk';
+  if(!routes[i]){toast('Still tracing the streets for this day. Try again in a second.');mode='map';return}
+  W.s=routes[i].stopS[stopIndex]||0;W.yaw=0;W.pitch=W.zoom<3?-0.06:0;W.auto=false;W.h=null;W.near=-1;
+  W.dir=dirAt(routes[i],W.s);
+  scene.screenSpaceCameraController.enableInputs=false;
+  ['hud','leg','mini','keys'].forEach(id=>$(id).hidden=false);
+  $('card').hidden=true;setPlay(false);
+  viewLabel();
+  if(PHONE&&!startWalk.tip){startWalk.tip=1;toast('Drag to look around, pinch to zoom, and hold ↑ to move.',5000)}
+  if(W.zoom<3&&!startWalk.used){W.zoom=hasTiles?60:180;W.pitch=0;viewLabel();startWalk.used=1}
+  if(!hasTiles&&W.zoom<3){W.zoom=180;W.pitch=0;viewLabel();toast('Without a key the ground is a flat photo, so I start you in drone view. Add a key for street level.',7000)}
+  renderPanel();styleDay();
+}
+function exitWalk(){
+  document.body.classList.remove('walking');
+  if(meEnt)meEnt.show=false;
+  mode='map';W.auto=false;W.fw=0;
+  scene.screenSpaceCameraController.enableInputs=true;
+  ['hud','leg','mini','keys','near'].forEach(id=>$(id).hidden=true);
+  styleDay();renderPanel();
+  if(cur>=0)flyDay(cur);
+}
+function posAt(r,s){
+  const c=r.cum;let lo=0,hi=c.length-1;s=Math.max(0,Math.min(r.total,s));
+  while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<=s)lo=m;else hi=m}
+  const a=r.pts[lo],b=r.pts[hi]||a,L=(c[hi]-c[lo])||1,f=(s-c[lo])/L;
+  return {lat:a.lat+(b.lat-a.lat)*f,lon:a.lon+(b.lon-a.lon)*f,leg:a.leg};
+}
+function dirAt(r,s){const a=posAt(r,s-6),b=posAt(r,s+14);if(dist(a,b)<0.5)return W.dir;return bearing(a,b)}
+function legAt(r,s){for(let k=0;k<r.legs.length;k++)if(s<=r.legs[k].to+0.01)return k;return r.legs.length-1}
+function groundAt(lat,lon){
+  if(!hasTiles)return 0;
+  if(!scene.clampToHeightSupported)return null;
+  const p=scene.clampToHeight(Cesium.Cartesian3.fromDegrees(lon,lat,600),dayEnts.filter(Boolean));
+  if(!p)return null;return Cesium.Cartographic.fromCartesian(p).height;
+}
+function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
+function tick(){
+  const now=performance.now(),dt=Math.min(.1,(now-(W.last||now))/1000);W.last=now;
+  if(mode!=='walk'||cur<0||!routes[cur])return;
+  const r=routes[cur];
+  const k=legAt(r,W.s),via=r.legs[k].via;
+  const base=+$('hSpeed').value, mult=via==='walk'?1:5;
+  const move=(W.auto?1:0)+W.fw;
+  if(move){W.s=Math.max(0,Math.min(r.total,W.s+move*base*mult*dt));if(W.s>=r.total&&W.auto){W.auto=false;setPlay(false);toast('That was the last stop of the day.')}}
+  // auto-pause at stops
+  if(W.auto){for(let j=1;j<r.stopS.length;j++){const ss=r.stopS[j];if(W.prevS<ss&&W.s>=ss){W.s=ss;W.auto=false;setPlay(false);openCard(cur,j-1);break}}}
+  W.prevS=W.s;
+  const p=posAt(r,W.s);
+  const td=dirAt(r,W.s);W.dir+=angDiff(W.dir,td)*Math.min(1,dt*4);
+  let g=groundAt(p.lat,p.lon);
+  if(g==null||!isFinite(g))g=W.h==null?40:W.h;
+  W.h=W.h==null?g:W.h+(g-W.h)*Math.min(1,dt*6);
+  const head=W.dir+W.yaw;
+  if(W.zoom<3){
+    viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(p.lon,p.lat,W.h+(via==='walk'?1.7:1.3)),orientation:{heading:head,pitch:W.pitch,roll:0}});
+  }else{
+    const back=W.zoom,up=W.zoom*.65+3;
+    const bl=p.lat-deg(back*Math.cos(head)/R),bn=p.lon-deg(back*Math.sin(head)/(R*Math.cos(rad(p.lat))));
+    const pit=Math.max(-1.45,Math.min(0.2,-Math.atan2(up,back)+W.pitch));
+    viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(bn,bl,W.h+up),orientation:{heading:head,pitch:pit,roll:0}});
+  }
+  // leg banner
+  const d=DAYS[cur],nextStop=d.s[k],remain=r.legs[k].to-W.s;
+  $('leg').innerHTML=remain>20?`${VIA[via]} to <b>${k+1} · ${esc(nextStop.n)}</b> · ${fmtKm(remain)}${via!=='walk'?' (sped up)':''}`:`<b>${k+1} · ${esc(nextStop.n)}</b> · ${esc(nextStop.t)}`;
+  // proximity
+  let near=-1;for(let j=1;j<r.stopS.length;j++)if(Math.abs(r.stopS[j]-W.s)<45){near=j-1;break}
+  if(near!==W.near){W.near=near;$('near').hidden=near<0;if(near>=0)$('nearName').textContent=`${near+1} · ${d.s[near].n}`}
+  meCart=Cesium.Cartesian3.fromDegrees(p.lon,p.lat,W.h+2.5);meEnt.show=W.zoom>=3;const im=via==='walk'?meImgs.walk:meImgs.car;if(meEnt.billboard.image.getValue()!==im)meEnt.billboard.image=im;
+  drawMini(r,p,head);
+}
+function jumpStop(j){const r=routes[cur];if(!r)return;W.s=r.stopS[j+1];W.prevS=W.s;W.dir=dirAt(r,W.s-5);openCard(cur,j)}
+function stepStop(dir){
+  const r=routes[cur];if(!r)return;const S=r.stopS;
+  if(dir>0){for(let j=1;j<S.length;j++)if(S[j]>W.s+1){jumpStop(j-1);return}}
+  else{for(let j=S.length-1;j>=0;j--)if(S[j]<W.s-1){if(j===0){W.s=0;W.prevS=0;$('card').hidden=true}else jumpStop(j-1);return}}
+}
+
+/* minimap */
+const mc=$('miniC'),mg=mc.getContext('2d');
+function drawMini(r,p,head){
+  const W2=mc.width,H2=mc.height,sc=W2/1400;// 1400 m across
+  const kx=111320*Math.cos(rad(p.lat)),ky=110540;
+  mg.clearRect(0,0,W2,H2);mg.fillStyle='rgba(10,16,26,.6)';mg.fillRect(0,0,W2,H2);
+  mg.save();mg.translate(W2/2,H2/2);
+  mg.lineWidth=7;mg.lineCap='round';mg.lineJoin='round';mg.strokeStyle=DAYS[cur].c;mg.beginPath();
+  r.pts.forEach((q,i)=>{const x=(q.lon-p.lon)*kx*sc,y=-(q.lat-p.lat)*ky*sc;i?mg.lineTo(x,y):mg.moveTo(x,y)});mg.stroke();
+  DAYS[cur].s.forEach((s,j)=>{const x=(s.lon-p.lon)*kx*sc,y=-(s.lat-p.lat)*ky*sc;if(Math.abs(x)>W2||Math.abs(y)>H2)return;mg.fillStyle='#fff';mg.beginPath();mg.arc(x,y,13,0,7);mg.fill();mg.fillStyle='#0f1724';mg.font='bold 15px Inter,Arial';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(j+1,x,y+1)});
+  {const x=(HOTEL.lon-p.lon)*kx*sc,y=-(HOTEL.lat-p.lat)*ky*sc;mg.fillStyle='#e2a014';mg.beginPath();mg.arc(x,y,11,0,7);mg.fill()}
+  mg.rotate(head);mg.fillStyle='#fff';mg.beginPath();mg.moveTo(0,-20);mg.lineTo(12,14);mg.lineTo(0,7);mg.lineTo(-12,14);mg.closePath();mg.fill();
+  mg.restore();
+}
+
+/* ================= input ================= */
+function setupInput(){
+  const cv=scene.canvas;let down=null,moved=0;
+  cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};moved=0;if(mode==='walk')cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!down||mode!=='walk')return;const dx=e.clientX-down.x,dy=e.clientY-down.y;moved+=Math.abs(dx)+Math.abs(dy);W.yaw+=dx*.005;W.pitch=Math.max(-1.3,Math.min(.6,W.pitch-dy*.004));down={x:e.clientX,y:e.clientY}});
+  cv.addEventListener('pointerup',e=>{if(down&&moved<6)pickAt(e);down=null});
+  cv.addEventListener('wheel',e=>{if(mode!=='walk')return;e.preventDefault();zoomWalk(e.deltaY>0?1.18:0.85)},{passive:false});
+  const tp=new Map();let pinch=0;
+  cv.addEventListener('pointerdown',e=>{tp.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+  cv.addEventListener('pointermove',e=>{if(!tp.has(e.pointerId))return;tp.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(mode==='walk'&&tp.size===2){const [a,b]=[...tp.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch){const r=d/pinch;if(r>1.04||r<.96){zoomWalk(r>1?0.88:1.14);pinch=d}}else pinch=d;down=null}});
+  const endT=e=>{tp.delete(e.pointerId);if(tp.size<2)pinch=0};
+  cv.addEventListener('pointerup',endT);cv.addEventListener('pointercancel',endT);
+  $('zIn').onclick=()=>zoomAny(0.8);$('zOut').onclick=()=>zoomAny(1.25);
+  function pickAt(e){
+    const rect=cv.getBoundingClientRect();
+    const o=scene.pick(new Cesium.Cartesian2(e.clientX-rect.left,e.clientY-rect.top));
+    const ent=o&&o.id&&o.id.ist;if(!ent||ent.hotel)return;
+    if(ent.i==='x'){openCard('x',ent.j);return}
+    if(mode==='walk'&&ent.i!==cur){openCard(ent.i,ent.j);return}
+    openCard(ent.i,ent.j);
+    if(mode==='map'&&cur!==ent.i){cur=ent.i;renderPanel();styleDay()}
+  }
+  const hold=(el,v)=>{const on=e=>{e.preventDefault();W.fw=v},off=()=>{if(W.fw===v)W.fw=0};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointerleave',off);el.addEventListener('pointercancel',off)};
+  hold($('hFwd'),1);hold($('hBack'),-1);
+  $('hPlay').onclick=toggleAuto;
+  $('hNext').onclick=()=>stepStop(1);$('hPrev').onclick=()=>stepStop(-1);
+  $('hView').onclick=toggleView;
+  $('hExit').onclick=exitWalk;
+  $('nearOpen').onclick=()=>{if(W.near>=0)openCard(cur,W.near)};
+  const keys={};
+  addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    if(mode!=='walk'){if(e.key==='Escape')$('card').hidden=true;return}
+    const k=e.key.toLowerCase();keys[k]=1;
+    if(k==='w'||k==='arrowup'){W.fw=1;e.preventDefault()}
+    else if(k==='s'||k==='arrowdown'){W.fw=-1;e.preventDefault()}
+    else if(k===' '){toggleAuto();e.preventDefault()}
+    else if(k==='n')stepStop(1);else if(k==='p')stepStop(-1);
+    else if(k==='e'){if(W.near>=0)openCard(cur,W.near)}
+    else if(k==='v')toggleView();
+    else if(k==='='||k==='+')zoomWalk(0.85);else if(k==='-'||k==='_')zoomWalk(1.18);
+    else if(k==='escape'){if(!$('card').hidden)$('card').hidden=true;else exitWalk()}
+  });
+  addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(['w','arrowup','s','arrowdown'].includes(k))W.fw=0});
+  addEventListener('keydown',e=>{if(mode!=='walk')return;const k=e.key.toLowerCase();if(k==='a'||k==='arrowleft'){W.yaw-=.08;e.preventDefault()}if(k==='d'||k==='arrowright'){W.yaw+=.08;e.preventDefault()}});
+}
+function setPlay(on){$('hPlay').innerHTML=on?'❚❚<span class="lg"> Pause</span>':'▶<span class="lg"> Auto-play</span>'}
+function toggleAuto(){W.auto=!W.auto;W.prevS=W.s;setPlay(W.auto);if(W.auto){W.yaw=0;$('card').hidden=true}}
+function viewLabel(){$('hView').textContent=W.zoom<3?'Eye level':'Drone '+(W.zoom<1000?Math.round(W.zoom)+' m':(W.zoom/1000).toFixed(1)+' km')}
+function zoomWalk(f){
+  const was=W.zoom;
+  if(f>1){W.zoom=W.zoom<3?25:Math.min(6000,W.zoom*f)}else{W.zoom=W.zoom*f;if(W.zoom<20)W.zoom=0}
+  if((was<3)!==(W.zoom<3))W.pitch=W.zoom<3?-0.06:0;
+  viewLabel();
+}
+function zoomAny(f){
+  if(mode==='walk'){zoomWalk(f);return}
+  const h=viewer.camera.positionCartographic.height;
+  const amt=Math.max(30,h*0.35);
+  if(f>1)viewer.camera.zoomOut(amt);else viewer.camera.zoomIn(Math.min(amt,Math.max(0,h-40)));
+}
+function toggleView(){W.zoom=W.zoom<3?150:0;W.pitch=W.zoom<3?-0.06:0;viewLabel();if(W.zoom<3&&!hasTiles)toast('Eye level looks flat without a key. Add a Cesium ion token or Google key on the start screen for real 3D streets.',7000)}
+}
+</script>
+</body>
+</html>
