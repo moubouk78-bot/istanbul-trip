@@ -350,7 +350,7 @@ async function boot(key){
     try{viewer.imageryLayers.add(Cesium.ImageryLayer.fromProviderAsync(await Cesium.ArcGisMapServerImageryProvider.fromUrl('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer')))}
     catch(e){console.warn(e);viewer.imageryLayers.addImageryProvider(new Cesium.OpenStreetMapImageryProvider({url:'https://tile.openstreetmap.org/'}));if(!hasTiles)toast("Satellite imagery didn't load, so I'm showing a street map instead.",6000)}
   })();
-  scene=viewer.scene;
+  scene=viewer.scene;window._v=viewer;
   applyQuality();
   scene.globe.depthTestAgainstTerrain=false;
   scene.screenSpaceCameraController.minimumZoomDistance=5;scene.screenSpaceCameraController.maximumZoomDistance=200000;
@@ -393,7 +393,7 @@ function applyQuality(){
   try{scene.msaaSamples=q==='fast'||PHONE?1:4}catch(e){}
   scene.postProcessStages.fxaa.enabled=q!=='max';
   scene.globe.maximumScreenSpaceError=q==='fast'?2:1;
-  if(tileset){tileset.maximumScreenSpaceError=(q==='max'?2:q==='sharp'?4:16)*(PHONE&&q!=='fast'?2:1);tileset.dynamicScreenSpaceError=q==='fast';tileset.foveatedScreenSpaceError=q==='fast';tileset.skipLevelOfDetail=false;tileset.cullRequestsWhileMoving=false;tileset.preferLeaves=q!=='fast';tileset.progressiveResolutionHeightFraction=q==='fast'?.3:0}
+  if(tileset){tileset.maximumScreenSpaceError=(q==='max'?2:q==='sharp'?4:16)*(PHONE&&q!=='fast'?2:1);tileset.dynamicScreenSpaceError=q==='fast';tileset.skipLevelOfDetail=false;tileset.cullRequestsWhileMoving=false;tileset.preferLeaves=false;tileset.progressiveResolutionHeightFraction=.3;tileset.foveatedScreenSpaceError=true}
   scene.fog.enabled=!hasTiles?true:q==='fast';
 }
 /* ================= routing ================= */
