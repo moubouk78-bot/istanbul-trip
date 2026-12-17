@@ -584,7 +584,7 @@ function startWalk(i,stopIndex){
   ensureMe();document.body.classList.add('walking');document.body.classList.remove('set');
   cur=i;mode='walk';
   if(!routes[i]){toast('Still tracing the streets for this day. Try again in a second.');mode='map';return}
-  W.s=routes[i].stopS[stopIndex]||0;W.yaw=0;W.pitch=W.zoom<3?-0.06:0;W.auto=false;W.h=null;W.near=-1;
+  W.s=routes[i].stopS[stopIndex]||0;W.yaw=0;W.pitch=W.zoom<3?-0.06:0;W.auto=false;W.h=null;W.gT=null;W.gAt=0;W.gLat=null;W.near=-1;
   W.dir=dirAt(routes[i],W.s);
   scene.screenSpaceCameraController.enableInputs=false;
   ['hud','leg','mini','keys'].forEach(id=>$(id).hidden=false);
@@ -632,7 +632,11 @@ function tick(){
   W.prevS=W.s;
   const p=posAt(r,W.s);
   const td=dirAt(r,W.s);W.dir+=angDiff(W.dir,td)*Math.min(1,dt*4);
-  let g=groundAt(p.lat,p.lon);
+  let g=W.gT;
+  if(W.gT==null||now-(W.gAt||0)>900&&(W.gLat==null||dist({lat:W.gLat,lon:W.gLon},p)>4)){
+    const gg=groundAt(p.lat,p.lon);W.gAt=now;W.gLat=p.lat;W.gLon=p.lon;
+    if(gg!=null&&isFinite(gg))W.gT=g=gg;
+  }
   if(g==null||!isFinite(g))g=W.h==null?40:W.h;
   W.h=W.h==null?g:W.h+(g-W.h)*Math.min(1,dt*6);
   const head=W.dir+W.yaw;
